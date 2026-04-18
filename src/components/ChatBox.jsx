@@ -1,0 +1,117 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Send, Cpu, User, Sparkles, Image as ImageIcon, Mic } from 'lucide-react';
+
+const ChatBox = () => {
+  const [messages, setMessages] = useState([
+    { role: 'assistant', content: 'Hello Marcus! I am your ArenaSync AI. How can I assist your stadium experience today?', type: 'text' }
+  ]);
+  const [input, setInput] = useState('');
+  const chatEndRef = useRef(null);
+
+  const scrollToBottom = () => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(scrollToBottom, [messages]);
+
+  const handleSend = (e) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+
+    const userMessage = { role: 'user', content: input, type: 'text' };
+    setMessages([...messages, userMessage]);
+    setInput('');
+
+    // Simulate AI thinking
+    setTimeout(() => {
+      setMessages(prev => [...prev, { 
+        role: 'assistant', 
+        content: 'I am analyzing the live venue data for you...', 
+        type: 'text' 
+      }]);
+    }, 600);
+  };
+
+  return (
+    <div className="glass-card rounded-3xl h-full flex flex-col border-outline-variant/10 shadow-xl overflow-hidden">
+      {/* Header */}
+      <div className="p-6 border-b border-outline-variant/20 flex items-center justify-between bg-primary/5">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
+            <Cpu className="w-5 h-5 text-on-primary" />
+          </div>
+          <div>
+            <h3 className="text-lg font-headline font-bold leading-none">AI Assistant</h3>
+            <div className="flex items-center gap-1.5 mt-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Powered by Gemini</span>
+            </div>
+          </div>
+        </div>
+        <Sparkles className="w-5 h-5 text-primary opacity-50" />
+      </div>
+
+      {/* Messages area */}
+      <div className="flex-1 overflow-y-auto p-6 space-y-6 no-scrollbar">
+        {messages.map((msg, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+          >
+            <div className={`flex gap-3 max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
+              <div className={`w-8 h-8 rounded-lg shrink-0 flex items-center justify-center ${
+                msg.role === 'user' ? 'bg-secondary-fixed text-on-surface' : 'bg-primary/20 text-primary'
+              }`}>
+                {msg.role === 'user' ? <User className="w-4 h-4" /> : <Cpu className="w-4 h-4" />}
+              </div>
+              <div className={`p-4 rounded-2xl text-sm leading-relaxed ${
+                msg.role === 'user' 
+                  ? 'bg-primary text-on-primary rounded-tr-none shadow-lg' 
+                  : 'bg-surface-container-highest text-on-surface rounded-tl-none border border-outline-variant/20'
+              }`}>
+                {msg.content}
+              </div>
+            </div>
+          </motion.div>
+        ))}
+        <div ref={chatEndRef} />
+      </div>
+
+      {/* Input area */}
+      <div className="p-6 bg-surface-container-lowest/50 border-t border-outline-variant/20">
+        <form onSubmit={handleSend} className="relative group">
+           <div className="absolute left-4 inset-y-0 flex items-center gap-2">
+              <button type="button" className="p-1 text-on-surface-variant hover:text-primary transition-colors">
+                <ImageIcon className="w-4 h-4" />
+              </button>
+              <button type="button" className="p-1 text-on-surface-variant hover:text-primary transition-colors">
+                <Mic className="w-4 h-4" />
+              </button>
+           </div>
+          <input
+            type="text"
+            className="w-full bg-surface-container text-sm text-on-surface rounded-2xl py-4 pl-20 pr-14 border border-outline-variant/30 focus:outline-hidden focus:border-primary/50 transition-all shadow-inner"
+            placeholder="Ask anything about the venue..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          <button
+            type="submit"
+            disabled={!input.trim()}
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/20 disabled:opacity-50 disabled:grayscale transition-all hover:scale-105"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </form>
+        <p className="text-[9px] text-center text-on-surface-variant font-bold uppercase tracking-widest mt-4">
+          Experimental AI Assistance · Use for guidance only
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default ChatBox;
