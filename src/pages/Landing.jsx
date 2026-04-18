@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, useAnimation, useInView } from 'framer-motion';
-import { useRef } from 'react';
 import { Link } from 'react-router-dom';
+import Logo from '../components/Logo';
 
 // Custom hook for scroll animations
 const useScrollAnimation = () => {
@@ -62,9 +62,12 @@ const Navbar = () => {
       <div className="flex justify-between items-center max-w-7xl mx-auto px-6 h-20">
         <motion.div
           whileHover={{ scale: 1.02 }}
-          className="text-2xl font-bold tracking-tighter text-slate-50 font-headline cursor-pointer"
+          className="flex items-center gap-3 cursor-pointer"
         >
-          ArenaSync AI
+          <Logo className="w-10 h-10 shadow-lg shadow-primary/20" />
+          <span className="text-2xl font-bold tracking-tighter text-slate-50 font-headline">
+            ArenaSync <span className="text-primary">AI</span>
+          </span>
         </motion.div>
         <div className="hidden md:flex items-center gap-8 font-['Space_Grotesk'] font-medium tracking-tight">
           {['Features', 'How It Works', 'Security', 'Contact'].map((item) => (
@@ -127,7 +130,7 @@ const Hero = () => {
               Next-Gen Venue Intelligence
             </span>
           </div>
-          <h1 className="text-5xl lg:text-7xl font-headline font-bold text-on-surface leading-[1.1] tracking-tighter mb-6">
+          <h1 className="text-4xl sm:text-5xl lg:text-7xl font-headline font-bold text-on-surface leading-[1.1] tracking-tighter mb-6">
             Move Faster. <br />
             Wait Less. <br />
             <span className="gradient-text">Enjoy More.</span>

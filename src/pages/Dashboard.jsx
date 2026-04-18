@@ -6,8 +6,26 @@ import QueueCard from '../components/QueueCard';
 import ChatBox from '../components/ChatBox';
 import AlertBanner from '../components/AlertBanner';
 import { Search, Bell, Filter, CalendarCheck, MapPin } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import UserAvatar from '../components/UserAvatar';
 
 const Dashboard = () => {
+  const { user } = useAuth();
+  const sport = user?.preferences?.selectedSport || 'Cricket';
+  const venue = user?.preferences?.selectedVenue || 'Main Block M';
+
+  const getSportContext = () => {
+    switch(sport.toLowerCase()) {
+      case 'soccer': return { event: 'Premier League Matchday', merch: 'Official Kit Store' };
+      case 'basketball': return { event: 'NBA Championship Series', merch: 'Hoops Merch Loft' };
+      case 'tennis': return { event: 'Grand Slam Quarter-Finals', merch: 'Court-Side Essentials' };
+      case 'f1': return { event: 'Grand Prix Qualifying', merch: 'Racing Team Gear' };
+      case 'concert': return { event: 'Neon Pulse World Tour', merch: 'Artist Merchandise' };
+      default: return { event: 'Champions Trophy Final', merch: 'The Cricket Merch' };
+    }
+  };
+
+  const context = getSportContext();
 
   const gatesData = [
     { name: 'Gate B (North)', time: '3m', status: 'optimal', trend: 'down' },
@@ -18,7 +36,7 @@ const Dashboard = () => {
   const stallsData = [
     { name: 'Burger Arena', time: '8m', status: 'steady', trend: 'down' },
     { name: 'Fan Zone Drinks', time: '5m', status: 'optimal', trend: 'down' },
-    { name: 'The Cricket Merch', time: '12m', status: 'busy', trend: 'up' },
+    { name: context.merch, time: '12m', status: 'busy', trend: 'up' },
   ];
 
   return (
@@ -26,9 +44,9 @@ const Dashboard = () => {
       <Sidebar />
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-screen overflow-hidden">
+      <main className="flex-1 flex flex-col h-[100svh] overflow-hidden">
         {/* Top Header */}
-        <header className="h-20 px-6 lg:px-10 flex items-center justify-between border-b border-outline-variant/10 bg-surface-container-lowest/30 backdrop-blur-md shrink-0">
+        <header className="h-16 md:h-20 px-4 md:px-6 lg:px-10 flex items-center justify-between border-b border-outline-variant/10 bg-surface-container-lowest/30 backdrop-blur-md shrink-0">
           <div className="flex items-center gap-6 flex-1 max-w-2xl">
             <div className="relative flex-1 hidden md:block group">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant group-focus-within:text-primary transition-colors" />
@@ -40,7 +58,7 @@ const Dashboard = () => {
             </div>
             <div className="flex items-center gap-2 text-on-surface-variant bg-surface-container px-3 py-2 rounded-xl border border-outline-variant/30 hover:border-primary/30 transition-all cursor-pointer">
               <MapPin className="w-4 h-4 text-primary" />
-              <span className="text-xs font-bold font-headline uppercase tracking-widest">Main Block M</span>
+              <span className="text-xs font-bold font-headline uppercase tracking-widest">{venue}</span>
             </div>
           </div>
 
@@ -55,18 +73,20 @@ const Dashboard = () => {
              </motion.button>
              <div className="hidden sm:flex items-center gap-3 pl-4 border-l border-outline-variant/20">
                 <div className="text-right">
-                   <p className="text-xs font-bold leading-none">Marcus R.</p>
-                   <p className="text-[10px] text-primary font-bold uppercase tracking-widest mt-1">Lounge C12</p>
+                   <p className="text-xs font-bold leading-none">{user?.name || "Marcus R."}</p>
+                   <p className="text-[10px] text-primary font-bold uppercase tracking-widest mt-1">{user?.role === 'admin' ? 'Arena Manager' : 'Platinum Fan'}</p>
                 </div>
-                <div className="w-10 h-10 rounded-xl bg-slate-400 overflow-hidden border-2 border-primary/20">
-                   <img src="/user1.png" alt="User" className="w-full h-full object-cover" />
-                </div>
+                <UserAvatar 
+                  src={user?.avatar} 
+                  name={user?.name} 
+                  className="w-10 h-10 rounded-xl border-2 border-primary/20" 
+                />
              </div>
           </div>
         </header>
 
         {/* Scrollable Viewport */}
-        <div className="flex-1 overflow-y-auto p-6 lg:p-10 no-scrollbar">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-10 no-scrollbar">
           <div className="max-w-7xl mx-auto space-y-8">
             
             {/* Greeting & Alert */}
@@ -77,9 +97,9 @@ const Dashboard = () => {
                   animate={{ opacity: 1, x: 0 }}
                   className="text-3xl lg:text-4xl font-headline font-bold tracking-tight"
                 >
-                  Good Afternoon, <span className="text-primary italic">Marcus.</span>
+                  Good Afternoon, <span className="text-primary italic">{user?.name?.split(' ')[0] || "Marcus"}.</span>
                 </motion.h2>
-                <p className="text-on-surface-variant mt-2 font-medium">Ready for the Champions Trophy Final? Here is your real-time venue intel.</p>
+                <p className="text-on-surface-variant mt-2 font-medium">Ready for the {context.event}? Here is your real-time venue intel.</p>
               </div>
               <div className="flex justify-start lg:justify-end gap-3">
                  <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container text-xs font-bold font-headline border border-outline-variant/30">
