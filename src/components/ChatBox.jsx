@@ -1,12 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Cpu, User, Sparkles, Image as ImageIcon, Mic } from 'lucide-react';
+import api from '../utils/api';
+import { useAuth } from '../context/AuthContext';
 
 const ChatBox = () => {
+  const { user, activeContext } = useAuth();
   const [messages, setMessages] = useState([
-    { role: 'assistant', content: 'Hello Marcus! I am your ArenaSync AI. How can I assist your stadium experience today?', type: 'text' }
+    { role: 'assistant', content: `Hello ${user?.name || 'there'}! I am your ArenaSync AI. How can I assist your stadium experience today?`, type: 'text' }
   ]);
   const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const chatEndRef = useRef(null);
 
   const scrollToBottom = () => {
@@ -15,22 +19,55 @@ const ChatBox = () => {
 
   useEffect(scrollToBottom, [messages]);
 
-  const handleSend = (e) => {
+  const handleSend = async (e) => {
     e.preventDefault();
     if (!input.trim()) return;
 
     const userMessage = { role: 'user', content: input, type: 'text' };
-    setMessages([...messages, userMessage]);
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
     setInput('');
+    setIsLoading(true);
 
-    // Simulate AI thinking
-    setTimeout(() => {
-      setMessages(prev => [...prev, { 
+    try {
+      const filteredHistory = newMessages.filter(
+        msg =>
+          msg.role !== 'assistant' ||
+          msg.content !== `Hello ${user?.name || 'there'}! I am your ArenaSync AI. How can I assist your stadium experience today?`
+      );
+
+      const historyPayload = filteredHistory.map((msg) => ({
+        role: msg.role === 'user' ? 'user' : 'model',
+        text: msg.content,
+      }));
+
+      const response = await api.post('/ai/chat', { 
+        prompt: input,
+        history: historyPayload,
+        context: activeContext,
+      });
+      const aiMessage = { role: 'assistant', content: response.data.text, type: 'text' };
+      setMessages((prevMessages) => [...prevMessages, aiMessage]);
+    } catch (error) {
+      console.error('Error sending message to AI:', error);
+      let errorMessage = 'Sorry, I am having trouble connecting to the AI. Please try again later.';
+      
+      if (error.response?.status === 429) {
+        errorMessage = 'AI rate limit exceeded. Please wait a few minutes before trying again.';
+      } else if (error.response?.status === 401) {
+        errorMessage = 'Please log in again to use the AI assistant.';
+      } else if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      }
+      
+      setMessages((prevMessages) => [...prevMessages, { 
         role: 'assistant', 
-        content: 'I am analyzing the live venue data for you...', 
+        content: errorMessage, 
         type: 'text' 
       }]);
-    }, 600);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -100,12 +137,15 @@ const ChatBox = () => {
           />
           <button
             type="submit"
-            disabled={!input.trim()}
+            disabled={!input.trim() || isLoading}
             className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/20 disabled:opacity-50 disabled:grayscale transition-all hover:scale-105"
           >
             <Send className="w-4 h-4" />
           </button>
         </form>
+        {isLoading && (
+          <p className="text-center text-sm text-primary mt-2">AI is thinking...</p>
+        )}
         <p className="text-[9px] text-center text-on-surface-variant font-bold uppercase tracking-widest mt-4">
           Experimental AI Assistance · Use for guidance only
         </p>

@@ -5,6 +5,7 @@ import Register from './pages/Register';
 import SignIn from './pages/SignIn';
 import Dashboard from './pages/Dashboard';
 import ContextSelection from './pages/ContextSelection';
+import TicketVerification from './pages/TicketVerification';
 import ProtectedRoute from './components/ProtectedRoute';
 import PublicRoute from './components/PublicRoute';
 import SplashScreen from './components/SplashScreen';
@@ -48,6 +49,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <PageWrapper><ContextSelection /></PageWrapper>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/ticket-verification" 
+            element={
+              <ProtectedRoute>
+                <PageWrapper><TicketVerification /></PageWrapper>
               </ProtectedRoute>
             } 
           />

@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, loading, user } = useAuth();
+  const { isAuthenticated, loading, activeContext } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -19,10 +19,8 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/signin" state={{ from: location }} replace />;
   }
 
-  // If authenticated but selections are missing, redirect to selection page
-  // We check if selectedSport exists and is not an empty string
-  const needsContext = !user?.preferences?.selectedSport || user?.preferences?.selectedSport === '';
-  if (needsContext && location.pathname !== '/select-context') {
+  // If authenticated but no active session context, redirect to selection page
+  if (!activeContext && location.pathname !== '/select-context' && location.pathname !== '/ticket-verification') {
     return <Navigate to="/select-context" replace />;
   }
 

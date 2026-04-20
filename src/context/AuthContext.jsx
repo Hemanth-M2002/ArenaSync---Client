@@ -7,6 +7,23 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [activeContext, setActiveContextState] = useState(() => {
+    try {
+      const stored = sessionStorage.getItem('activeContext');
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const setActiveContext = (context) => {
+    if (context) {
+      sessionStorage.setItem('activeContext', JSON.stringify(context));
+    } else {
+      sessionStorage.removeItem('activeContext');
+    }
+    setActiveContextState(context);
+  };
 
   // Check if user is logged in on mount
   useEffect(() => {
@@ -23,6 +40,7 @@ export const AuthProvider = ({ children }) => {
       } catch (err) {
         console.error('Session verification failed:', err);
         localStorage.removeItem('token');
+        setActiveContext(null); // Clear context if session fails
         setUser(null);
       } finally {
         setLoading(false);
@@ -97,6 +115,7 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     await new Promise(resolve => setTimeout(resolve, 600)); // Smooth exit delay
     localStorage.removeItem('token');
+    setActiveContext(null); // Ensure session context is removed
     setUser(null);
     setLoading(false);
   };
@@ -118,6 +137,8 @@ export const AuthProvider = ({ children }) => {
       user,
       loading,
       error,
+      activeContext,
+      setActiveContext,
       login,
       register,
       googleLogin,
