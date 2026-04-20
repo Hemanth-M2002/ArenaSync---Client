@@ -6,9 +6,19 @@ import SignIn from './pages/SignIn';
 import Dashboard from './pages/Dashboard';
 import ContextSelection from './pages/ContextSelection';
 import TicketVerification from './pages/TicketVerification';
+import ComingSoon from './pages/ComingSoon';
+import Assistant from './pages/Assistant';
+import QueueIntel from './pages/QueueIntel';
+import LiveMap from './pages/LiveMap';
+import Settings from './pages/Settings';
+import Profile from './pages/Profile';
+import AdminLogin from './pages/AdminLogin';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminGuard from './components/AdminGuard';
 import ProtectedRoute from './components/ProtectedRoute';
 import PublicRoute from './components/PublicRoute';
 import SplashScreen from './components/SplashScreen';
+import AdminSimulator from './components/AdminSimulator';
 import { useAuth } from './context/AuthContext';
 
 const PageWrapper = ({ children }) => (
@@ -84,8 +94,64 @@ function App() {
               </ProtectedRoute>
             } 
           />
+          <Route 
+            path="/map" 
+            element={
+              <ProtectedRoute>
+                <PageWrapper><LiveMap /></PageWrapper>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/queues" 
+            element={
+              <ProtectedRoute>
+                <PageWrapper><QueueIntel /></PageWrapper>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/assistant" 
+            element={
+              <ProtectedRoute>
+                <PageWrapper><Assistant /></PageWrapper>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/settings" 
+            element={
+              <ProtectedRoute>
+                <PageWrapper><Settings /></PageWrapper>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/profile" 
+            element={
+              <ProtectedRoute>
+                <PageWrapper><Profile /></PageWrapper>
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/admin-login" 
+            element={
+              <PageWrapper><AdminLogin /></PageWrapper>
+            } 
+          />
+          <Route 
+            path="/admin" 
+            element={
+              <AdminGuard>
+                <PageWrapper><AdminDashboard /></PageWrapper>
+              </AdminGuard>
+            } 
+          />
         </Routes>
       </AnimatePresence>
+      <SplashScreen />
+      <AdminSimulator />
     </>
   );
 }

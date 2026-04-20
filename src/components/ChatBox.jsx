@@ -4,6 +4,27 @@ import { Send, Cpu, User, Sparkles, Image as ImageIcon, Mic } from 'lucide-react
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 
+/**
+ * Converts **bold** markdown tokens in a string into styled JSX spans.
+ * Only processes bold markers; everything else is rendered as plain text.
+ */
+const renderMarkdown = (text) => {
+  if (!text) return null;
+  // Split on **...** tokens
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      const word = part.slice(2, -2);
+      return (
+        <strong key={i} className="font-bold text-primary">
+          {word}
+        </strong>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+};
+
 const ChatBox = () => {
   const { user, activeContext } = useAuth();
   const [messages, setMessages] = useState([
@@ -17,7 +38,10 @@ const ChatBox = () => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  useEffect(scrollToBottom, [messages]);
+  useEffect(() => {
+    // Only scroll on new messages, not on initial mount with the greeting
+    if (messages.length > 1) scrollToBottom();
+  }, [messages]);
 
   const handleSend = async (e) => {
     e.preventDefault();
@@ -109,7 +133,7 @@ const ChatBox = () => {
                   ? 'bg-primary text-on-primary rounded-tr-none shadow-lg' 
                   : 'bg-surface-container-highest text-on-surface rounded-tl-none border border-outline-variant/20'
               }`}>
-                {msg.content}
+                {msg.role === 'user' ? msg.content : renderMarkdown(msg.content)}
               </div>
             </div>
           </motion.div>

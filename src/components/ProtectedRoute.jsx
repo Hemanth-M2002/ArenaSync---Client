@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, loading, activeContext } = useAuth();
+  const { isAuthenticated, loading, activeContext, user } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -19,7 +19,12 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/signin" state={{ from: location }} replace />;
   }
 
-  // If authenticated but no active session context, redirect to selection page
+  // If user is admin, redirect to admin dashboard (prevent collision with fan routes)
+  if (user?.role === 'admin') {
+    return <Navigate to="/admin" replace />;
+  }
+
+  // If authenticated as fan but no active session context, redirect to selection page
   if (!activeContext && location.pathname !== '/select-context' && location.pathname !== '/ticket-verification') {
     return <Navigate to="/select-context" replace />;
   }

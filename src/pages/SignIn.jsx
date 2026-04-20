@@ -8,7 +8,10 @@ import {
   ArrowRight, 
   ChevronLeft,
   KeyRound,
-  AlertCircle
+  AlertCircle,
+  ShieldCheck,
+  Fingerprint,
+  Zap
 } from 'lucide-react';
 
 import { GoogleLogin } from '@react-oauth/google';
@@ -17,13 +20,23 @@ import Logo from '../components/Logo';
 const SignIn = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, googleLogin, error: authError } = useAuth();
+  const { login, googleLogin, logout, error: authError } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   });
   const [localError, setLocalError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const handleStaffTransition = () => {
+    // Clear any existing fan session for a clean staff login
+    localStorage.removeItem('token');
+    setIsTransitioning(true);
+    setTimeout(() => {
+      navigate('/admin-login');
+    }, 1200);
+  };
 
   const handleGoogleSuccess = async (credentialResponse) => {
     setIsSubmitting(true);
@@ -168,13 +181,89 @@ const SignIn = () => {
               </motion.button>
             </form>
 
-            <div className="mt-8 text-center">
+            <div className="mt-8 text-center space-y-6">
               <p className="text-on-surface-variant">
                 Don't have an account?{' '}
                 <Link to="/signup" className="text-primary hover:underline font-bold">Register Now</Link>
               </p>
+
+              {/* Innovative Staff Portal Toggle */}
+              <div className="pt-6 border-t border-outline-variant/10">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleStaffTransition}
+                  className="w-full relative group overflow-hidden rounded-2xl p-1 bg-slate-900 border border-slate-800"
+                >
+                   <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors" />
+                   <div className="relative flex items-center justify-between px-4 py-3">
+                      <div className="flex items-center gap-3">
+                         <div className="w-8 h-8 rounded-lg bg-primary/20 text-primary flex items-center justify-center border border-primary/20">
+                            <Fingerprint className="w-5 h-5 group-hover:animate-pulse" />
+                         </div>
+                         <div className="text-left">
+                            <p className="text-[10px] font-bold text-primary uppercase tracking-widest leading-none mb-1">Staff Access</p>
+                            <p className="text-xs font-bold text-slate-300">Secure Organizer Uplink</p>
+                         </div>
+                      </div>
+                      <ShieldCheck className="w-4 h-4 text-slate-500 group-hover:text-primary transition-colors" />
+                   </div>
+
+                   {/* Scanning Effect */}
+                   <motion.div 
+                     animate={{ 
+                       y: [0, 50, 0],
+                       opacity: [0, 0.5, 0] 
+                     }}
+                     transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                     className="absolute inset-x-0 top-0 h-0.5 bg-primary/50 blur-[2px] shadow-[0_0_10px_#3cd7ff] pointer-events-none"
+                   />
+                </motion.button>
+              </div>
             </div>
           </div>
+          
+          {/* Global Transition Scanner */}
+          <AnimatePresence>
+            {isTransitioning && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-3xl overflow-hidden"
+              >
+                 <motion.div 
+                    initial={{ height: 0 }}
+                    animate={{ height: "100%" }}
+                    className="absolute w-full top-0 bg-linear-to-b from-transparent via-primary/20 to-transparent flex items-center justify-center"
+                 >
+                    <div className="h-0.5 w-full bg-primary shadow-[0_0_20px_#3cd7ff]" />
+                 </motion.div>
+                 
+                 <div className="relative z-10 flex flex-col items-center">
+                    <div className="w-24 h-24 rounded-3xl border-2 border-primary/50 flex items-center justify-center animate-pulse mb-8 overflow-hidden">
+                       <ShieldCheck className="w-12 h-12 text-primary" />
+                    </div>
+                    <h3 className="text-2xl font-headline font-bold tracking-widest text-primary italic">AUTHORIZING...</h3>
+                    <p className="text-slate-500 text-xs mt-2 font-bold uppercase tracking-[0.4em]">Establishing Secure Frequency</p>
+                 </div>
+
+                 {/* Digital Artifacts */}
+                 <div className="absolute inset-0 pointer-events-none">
+                    {[...Array(20)].map((_, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, x: Math.random() * 200 - 100, y: Math.random() * 200 - 100 }}
+                        animate={{ opacity: [0, 1, 0] }}
+                        transition={{ duration: 1, repeat: Infinity, delay: Math.random() }}
+                        className="absolute w-px h-10 bg-primary/20"
+                        style={{ left: `${Math.random() * 100}%`, top: `${Math.random() * 100}%` }}
+                      />
+                    ))}
+                 </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
       </main>
 

@@ -31,6 +31,7 @@ const TicketVerification = () => {
     ticketType: 'e-ticket',
     bookingId: '',
     category: selectedSport || 'Cricket',
+    cricketLeague: 'IPL',          // Only relevant when category === 'Cricket'
     eventName: '',
     venueName: selectedVenue || '',
     eventDate: '',
@@ -54,10 +55,16 @@ const TicketVerification = () => {
   };
 
   const handleActivateContext = (ticket) => {
+    // For cricket tickets, suffix the league (IPL / TNPL) into the sport label
+    const sportLabel =
+      ticket.category === 'Cricket'
+        ? `Cricket · ${formData.cricketLeague}`
+        : ticket.category;
+
     setActiveContext({
       ticketId: ticket._id,
       bookingId: ticket.bookingId,
-      sport: ticket.category,
+      sport: sportLabel,
       venue: ticket.venueName,
       eventName: ticket.eventName,
       gate: ticket.gate,
@@ -160,6 +167,33 @@ const TicketVerification = () => {
                        <span className="text-on-surface-variant font-bold">Location:</span> <span className="font-headline text-primary">{formData.venueName}</span>
                      </div>
                   </div>
+
+                  {/* Cricket League Selector — only shown for Cricket sport */}
+                  {formData.category === 'Cricket' && (
+                    <div className="space-y-2">
+                      <label className="text-sm font-bold text-on-surface-variant ml-1">Cricket League</label>
+                      <div className="grid grid-cols-2 gap-3">
+                        {['IPL', 'TNPL'].map((league) => (
+                          <button
+                            key={league}
+                            type="button"
+                            onClick={() => setFormData({ ...formData, cricketLeague: league })}
+                            className={`flex flex-col items-center justify-center gap-1 py-3 px-4 rounded-xl border-2 font-bold transition-all ${
+                              formData.cricketLeague === league
+                                ? 'border-primary bg-primary/10 text-primary shadow-lg shadow-primary/10'
+                                : 'border-outline-variant/30 bg-surface-container text-on-surface-variant hover:border-primary/30'
+                            }`}
+                          >
+                            <span className="text-xl">{league === 'IPL' ? '🏆' : '🏏'}</span>
+                            <span className="text-sm tracking-wide">{league}</span>
+                            <span className="text-[10px] font-normal text-on-surface-variant">
+                              {league === 'IPL' ? 'Indian Premier League' : 'Tamil Nadu Premier League'}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">

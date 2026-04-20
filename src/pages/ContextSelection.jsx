@@ -3,20 +3,17 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Trophy, 
-  Target, 
   MapPin, 
   ChevronRight,
   TrendingUp,
   Activity,
   Zap,
-  Star
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
 
 const SPORTS = [
   { id: 'cricket', name: 'Cricket', icon: Trophy, color: 'from-blue-600 to-cyan-500', image: '🏏' },
-  { id: 'tnpl', name: 'TNPL', icon: Star, color: 'from-amber-500 to-orange-400', image: '🏆' },
   { id: 'isl', name: 'ISL Football', icon: Activity, color: 'from-emerald-600 to-teal-500', image: '⚽' },
   { id: 'kabaddi', name: 'Pro Kabaddi', icon: Zap, color: 'from-rose-600 to-orange-500', image: '🤼' },
   { id: 'concert', name: 'Concerts', icon: TrendingUp, color: 'from-purple-600 to-pink-500', image: '🎤' },
@@ -30,14 +27,12 @@ const VENUE_MAPPING = {
     'M. Chinnaswamy Stadium, Bengaluru',
     'M. A. Chidambaram Stadium, Chennai',
     'Arun Jaitley Stadium, Delhi',
-    'HPCA Stadium, Dharamshala'
-  ],
-  tnpl: [
+    'HPCA Stadium, Dharamshala',
+    // TNPL venues
     'SCF Cricket Ground, Salem',
     'SNR College Cricket Ground, Coimbatore',
     'ICL Sankar Nagar Ground, Tirunelveli',
     'NPR College Ground, Dindigul',
-    'MA Chidambaram Stadium, Chennai'
   ],
   isl: [
     'Vivekananda Yuba Bharati Krirangan, Kolkata',

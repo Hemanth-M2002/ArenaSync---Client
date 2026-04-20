@@ -13,10 +13,12 @@ import {
   ChevronLeft,
   Menu,
   X,
-  Zap
+  Zap,
+  ShieldCheck
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { useVenue } from '../context/VenueContext';
 import UserAvatar from './UserAvatar';
 import LogoutConfirmModal from './LogoutConfirmModal';
 import Logo from './Logo';
@@ -29,6 +31,10 @@ const Sidebar = () => {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { intel } = useVenue();
+
+  const alertCount = intel?.activeAlerts?.length || 0;
+  const isEmergency = intel?.emergencyMode || false;
 
   const handleLogout = () => {
     setShowLogoutConfirm(false);
@@ -44,17 +50,22 @@ const Sidebar = () => {
     { icon: Settings, label: 'Settings', path: '/settings' },
   ];
 
+  // Add Admin Command Center if user is admin
+  if (user?.role === 'admin') {
+    menuItems.push({ icon: ShieldCheck, label: 'Command Center', path: '/admin' });
+  }
+
   const sidebarVariants = {
     expanded: { width: '280px' },
     collapsed: { width: '88px' }
   };
 
-  const NavItem = ({ icon: Icon, label, path, active }) => (
+  const NavItem = ({ icon: Icon, label, path, active, badge }) => (
     <Link to={path}>
       <motion.div
         whileHover={{ x: collapsed ? 0 : 4 }}
         whileTap={{ scale: 0.98 }}
-        className={`flex items-center ${collapsed ? 'justify-center' : 'gap-4 px-4'} py-3.5 rounded-xl transition-all mb-1 cursor-pointer group overflow-hidden ${
+        className={`flex items-center ${collapsed ? 'justify-center' : 'gap-4 px-4'} py-3.5 rounded-xl transition-all mb-1 cursor-pointer group relative overflow-hidden ${
           active 
             ? 'bg-primary/10 text-primary border border-primary/20 shadow-lg shadow-primary/5' 
             : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors'
@@ -72,7 +83,14 @@ const Sidebar = () => {
             {label}
           </motion.span>
         )}
-        {active && !collapsed && (
+        
+        {badge > 0 && (
+          <div className={`absolute ${collapsed ? 'top-2 right-2' : 'right-4'} flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-red-500 text-[10px] font-bold text-white px-1 shadow-md ${isEmergency && label === 'Overview' ? 'animate-pulse scale-110' : ''}`}>
+            {badge}
+          </div>
+        )}
+
+        {active && !collapsed && !badge && (
           <motion.div 
             layoutId="active-pill"
             className="ml-auto w-1.5 h-6 bg-primary rounded-full transition-colors"
@@ -129,6 +147,7 @@ const Sidebar = () => {
           {menuItems.map((item) => (
             <NavItem 
               key={item.path} 
+              badge={item.label === 'Overview' ? alertCount : 0}
               {...item} 
               active={location.pathname === item.path}
             />
@@ -158,23 +177,30 @@ const Sidebar = () => {
           </div>
 
           {/* User Profile */}
-          <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-4 py-2 px-2'} group overflow-hidden`}>
-            <UserAvatar 
-              src={user?.avatar} 
-              name={user?.name} 
-              className="w-10 h-10 rounded-xl border-2 border-outline-variant group-hover:border-primary transition-all shrink-0" 
-            />
-            {!collapsed && (
-              <div className="flex flex-col overflow-hidden">
-                <span className="text-sm font-bold font-headline truncate">{user?.name || "Marcus R."}</span>
-                <span className="text-[10px] text-primary font-bold uppercase tracking-wider">{user?.role === 'admin' ? 'Arena Manager' : 'Member'}</span>
-              </div>
-            )}
-            {!collapsed && (
-              <LogOut 
-                onClick={() => setShowLogoutConfirm(true)}
-                className="w-4 h-4 ml-auto text-on-surface-variant hover:text-red-400 transition-colors cursor-pointer" 
+          <div className="flex items-center gap-2">
+            <Link 
+              to="/profile" 
+              className={`flex-1 flex items-center ${collapsed ? 'justify-center' : 'gap-4 py-2 px-2'} group overflow-hidden hover:bg-primary/5 rounded-xl transition-all`}
+            >
+              <UserAvatar 
+                src={user?.avatar} 
+                name={user?.name} 
+                className="w-10 h-10 rounded-xl border-2 border-outline-variant group-hover:border-primary transition-all shrink-0" 
               />
+              {!collapsed && (
+                <div className="flex flex-col overflow-hidden">
+                  <span className="text-sm font-bold font-headline truncate leading-none">{user?.name || "Marcus R."}</span>
+                  <span className="text-[10px] text-primary font-bold uppercase tracking-wider mt-1">{user?.role === 'admin' ? 'Arena Manager' : 'Member'}</span>
+                </div>
+              )}
+            </Link>
+            {!collapsed && (
+              <button 
+                onClick={() => setShowLogoutConfirm(true)}
+                className="p-2 text-on-surface-variant hover:text-red-400 transition-colors cursor-pointer shrink-0"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             )}
           </div>
         </div>

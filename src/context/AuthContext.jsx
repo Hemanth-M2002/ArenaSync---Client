@@ -120,14 +120,14 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   };
 
-  // Update Preferences (Selected Sport/Venue)
-  const updatePreferences = async (preferences) => {
+  // Update Profile (Name, Email, Preferences)
+  const updateProfile = async (data) => {
     try {
-      const res = await api.put('/users/profile', { preferences });
+      const res = await api.put('/users/profile', data);
       setUser(res.data.user);
       return { success: true };
     } catch (err) {
-      console.error('Failed to update preferences:', err);
+      console.error('Failed to update profile:', err);
       return { success: false, message: err.response?.data?.message || 'Update failed' };
     }
   };
@@ -143,7 +143,7 @@ export const AuthProvider = ({ children }) => {
       register,
       googleLogin,
       logout,
-      updatePreferences,
+      updateProfile,
       isAuthenticated: !!user
     }}>
       {children}
